@@ -1,8 +1,10 @@
-name: Compile PDFs
+name: build
 
 on:
-  push: {}
-  pull_request: {}
+  push:
+    branches:
+      - main
+  pull_request:
 
 permissions:
   contents: read
@@ -10,27 +12,43 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout repo
-      uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Build TeX environment
-      run: docker build --tag awesome-cv .
+      - name: Build TeX environment
+        run: docker build --tag awesome-cv .
 
-    - name: Compile and check PDFs
-      run: |
-        docker run --rm --user "$(id -u):$(id -g)" \
-          --volume "$PWD:/doc" awesome-cv make test
+      - name: Compile CV
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/doc" awesome-cv make cv.pdf
 
-    - uses: actions/upload-artifact@v7
-      if: always()
-      with:
-        name: examples
-        path: |
-          build/*.pdf
-          build/*.log
-          build/tests/*.pdf
-          build/tests/*.log
-          build/quality/
-        if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cv.pdf
+          path: build/cv.pdf
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: cv.pdf
+
+      - name: Get release name
+        id: release_name
+        run: echo "name=$(git show -s --format=%ad --date=format:%Y-%m HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.release_name.outputs.name }}
+          allowUpdates: true
+          artifacts: cv.pdf
+          artifactContentType: application/pdf

@@ -6,8 +6,11 @@ PYTHON = python3
 examples:
 	$(LATEXMK)
 
-resume.pdf cv.pdf coverletter.pdf:
+resume.pdf:
 	$(LATEXMK) examples/$(@:.pdf=.tex)
+
+cv.pdf coverletter.pdf:
+	$(LATEXMK) $(@:.pdf=.tex)
 
 test: examples
 	$(LATEXMK) -outdir=build/tests tests/fixtures/*.tex
