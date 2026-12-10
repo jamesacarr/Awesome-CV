@@ -3,8 +3,8 @@ name: build
 on:
   push:
     branches:
-      - main
-  pull_request:
+    - main
+  pull_request: {}
 
 permissions:
   contents: read
@@ -13,42 +13,78 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+    - uses: actions/checkout@v7
 
-      - name: Build TeX environment
-        run: docker build --tag awesome-cv .
+    - uses: docker/setup-buildx-action@v4
 
-      - name: Compile CV
-        run: |
-          docker run --rm --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/doc" awesome-cv make cv.pdf
+    # The Dockerfile pins its base image and package snapshot, so cached layers can't go stale.
+    - name: Build TeX environment
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        tags: awesome-cv
+        load: true
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: cv.pdf
-          path: build/cv.pdf
-          if-no-files-found: error
+    - name: Compile CV
+      run: |
+        docker run --rm --user "$(id -u):$(id -g)" \
+          --volume "$PWD:/doc" awesome-cv make cv.pdf
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: cv.pdf
+        path: build/cv.pdf
+        retention-days: 7
+        if-no-files-found: error
+
+    - name: Upload compiler logs
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: cv-logs
+        path: build/*.log
+        retention-days: 7
+        if-no-files-found: ignore
 
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: build
+    concurrency:
+      group: release
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+    - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: cv.pdf
+    # Hash file contents, not commits, so a rebase that leaves the CV unchanged doesn't release.
+    - name: Check for existing release
+      id: release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        hash=$(git ls-files -s cv.tex sections awesome-cv.cls Dockerfile latexmkrc luaotfload.conf \
+          | git hash-object --stdin | cut -c1-7)
+        existing=$(gh release list --limit 1000 --json tagName \
+          --jq ".[].tagName | select(endswith(\"-$hash\"))")
+        if [ -n "$existing" ]; then
+          echo "CV inputs unchanged since release $existing; skipping."
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "tag=$(date -u +%Y-%m-%d)-$hash" >> "$GITHUB_OUTPUT"
+        fi
 
-      - name: Get release name
-        id: release_name
-        run: echo "name=$(git show -s --format=%ad --date=format:%Y-%m HEAD)" >> "$GITHUB_OUTPUT"
+    - if: steps.release.outputs.skip != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: cv.pdf
 
-      - uses: ncipollo/release-action@v1
-        with:
-          tag: ${{ steps.release_name.outputs.name }}
-          allowUpdates: true
-          artifacts: cv.pdf
-          artifactContentType: application/pdf
+    - if: steps.release.outputs.skip != 'true'
+      uses: ncipollo/release-action@v1
+      with:
+        tag: ${{ steps.release.outputs.tag }}
+        artifacts: cv.pdf
+        artifactContentType: application/pdf
