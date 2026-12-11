@@ -13,28 +13,41 @@
   % ZAPIER
   %---------------------------------------------------------
   \cventry
-    {Senior Frontend Engineer} % Job title
+    {Senior Full-Stack Engineer} % Job title
     {Zapier, Inc.} % Organization
     {Remote} % Location
     {Nov. 2018 - Present} % Date(s)
     {
       \begin{cvitems} % Description(s) of tasks/responsibilities
         \item {
-          Collaborated across multiple diverse, international teams to develop and release core functionality and
-          improve the end-user experience.
+          Led the upgrade of the data mapping system used by every Zapier workflow. Replaced the legacy parser
+          to add spreadsheet-style inline formulas while preserving existing mappings, and coordinated the
+          release with engineering and support.
         }
         \item {
-          Championed a re-write of the legacy core product code to meet new frontend development standards, such as
-          Server-Side Rendering. This eliminated a large amount of existing technical debt, provided a platform to
-          develop new, highly-requested features and improved Core Web Vitals, such as LCP by 33\%.
-        }
-        \item{
-          Architected a fully-customised CI/CD pipeline, using GitLab and Docker, that automated publishing of NPM
-          packages and reduced production deploy times from over an hour to less than 10 minutes.
+          Reduced first-load JavaScript by 30\% across all editor routes. Set Core Web Vitals SLO and configured
+          Grafana alerts based on real-user data.
         }
         \item {
-          Worked extensively with technologies such as Typescript, React, Redux, NextJS, GraphQL and Storybook to
-          deliver a performant and accessible user experience.
+          Fixed prompt injection in the workflow editor's version-summary and run-error prompts, limited request
+          body size on an LLM endpoint and removed an unsafe code-execution endpoint. Reviewed and reworked patches
+          proposed by an AI security agent.
+        }
+        \item {
+          Implemented the editor's Content Security Policy and owned its production rollout from report-only
+          monitoring through enforcement.
+        }
+        \item {
+          Packaged internal engineering workflows as a Claude Code plugin and extended a QA skill to run
+          exploratory browser tests and report reproducible findings.
+        }
+        \item {
+          Drove the migration of Zapier's core product UI from a monolith to a standalone Next.js app with server-side
+          rendering, reducing LCP by 33\%.
+        }
+        \item {
+          Designed a CI/CD pipeline with parallel test jobs that cut production deployments from over an hour to
+          under 10 minutes.
         }
       \end{cvitems}
     }
@@ -50,22 +63,11 @@
     {
       \begin{cvitems} % Description(s) of tasks/responsibilities
         \item {
-          Led a cross-functional product team to design and develop new features for a cloud-based SaaS application.
+          Led a cross-functional team building software for medical practices and managed team members' training
+          and professional development.
         }
         \item {
-          Implemented Agile principles within the team to increase output velocity by 120\%.
-        }
-        \item {
-          Standardised development languages and practices within the organisation as part of an internal Technical
-          Working Group to increase developer efficiency.
-        }
-        \item {
-          Spearheaded integrations with multiple third parties to allow the secure delivery of correspondence between
-          doctors while maintaining patient privacy.
-        }
-        \item {
-          Managed team members' personal and professional development by ensuring they received the necessary training
-          and support to perform and improve in their roles.
+          Led integrations that let doctors exchange correspondence securely while protecting patient privacy.
         }
       \end{cvitems}
     }
@@ -78,34 +80,11 @@
     {
       \begin{cvitems} % Description(s) of tasks/responsibilities
         \item {
-          Helped build, from inception to release, a cloud-based SaaS application, used by thousands of Australian
-          medical professionals.
+          Built and helped launch a cloud-based application used by thousands of Australian medical professionals.
         }
         \item {
-          Developed and deployed microservices across multiple environments to increase the scalability and stability
-          of the SaaS product.
-        }
-        \item {
-          Developed an integration with the Australian Department of Human Services to process electronic medical
-          claims and cut payment processing times by more than 80\%.
-        }
-      \end{cvitems}
-    }
-
-  \cventry
-    {Customer Support Officer} % Job title
-    {} % Organization
-    {} % Location
-    {Feb. 2008 - Nov. 2010} % Date(s)
-    {
-      \begin{cvitems} % Description(s) of tasks/responsibilities
-        \item {
-          Interacted with customers as the first point of contact for technical and functional support. Utilised
-          excellent problem-solving skills to diagnose and resolve customer issues.
-        }
-        \item {
-          Liaised with various third parties, such as the Australian Department of Human Services and private health
-          insurance companies, to help resolve customer issues.
+          Integrated with the Australian Department of Human Services to process electronic medical claims and cut
+          payment processing time by more than 80\%.
         }
       \end{cvitems}
     }
